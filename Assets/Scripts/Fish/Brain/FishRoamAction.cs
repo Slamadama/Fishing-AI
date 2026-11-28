@@ -25,10 +25,17 @@ namespace FishAI
 
         [SerializeReference] public BlackboardVariable<float> ArriveTolerance = new BlackboardVariable<float>(0.6f);
 
+        // The graph only re-checks the threat branches when this action finishes, so a swim leg
+        // hands control back every couple of seconds instead of holding the roam branch forever.
+        private const float MaxLegSeconds = 2f;
+
         private FishMotor m_Motor;
         private Vector3 m_Home;
         private Vector3 m_Target;
         private float m_PauseTimer;
+        private float m_LegTimer;
+        private bool m_HasTarget;
+        private bool m_NeedNewTarget;
 
         protected override void OnSetup()
         {
@@ -40,9 +47,16 @@ namespace FishAI
 
         protected override Status OnStart()
         {
-            m_Target = FishSwimArea.RandomPoint(m_Home, RoamRadius.Value, VerticalRange.Value);
+            // Keep swimming toward the same point across a leg hand-back, so the fish does not
+            // visibly change direction every time the graph re-checks for threats.
+            if (!m_HasTarget || m_NeedNewTarget)
+            {
+                m_Target = FishSwimArea.RandomPoint(m_Home, RoamRadius.Value, VerticalRange.Value);
+                m_HasTarget = true;
+                m_NeedNewTarget = false;
+            }
 
-            m_PauseTimer = 0f;
+            m_LegTimer = MaxLegSeconds;
 
             return Status.Running;
         }
@@ -60,20 +74,32 @@ namespace FishAI
                 m_PauseTimer -= Time.deltaTime;
                 m_Motor.Stop();
 
+                if (m_PauseTimer <= 0f)
+                {
+                    m_NeedNewTarget = true;
+                    return Status.Success;
+                }
+
                 return Status.Running;
             }
 
             if (m_Motor.HasArrived(m_Target, ArriveTolerance.Value))
             {
                 m_PauseTimer = PauseSeconds.Value;
-                m_Target = FishSwimArea.RandomPoint(m_Home, RoamRadius.Value, VerticalRange.Value);
-
                 m_Motor.Stop();
 
                 return Status.Running;
             }
 
             m_Motor.MoveToward(m_Target, SwimSpeed.Value);
+
+            m_LegTimer -= Time.deltaTime;
+
+            if (m_LegTimer <= 0f)
+            {
+                // Target is kept: the next roam start resumes the same leg.
+                return Status.Success;
+            }
 
             return Status.Running;
         }

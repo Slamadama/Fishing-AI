@@ -35,6 +35,8 @@ public class SpearAttack : MonoBehaviour
 
     private void Update()
     {
+        if (FishJournal.IsOpen) return;
+        if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead) return;
         if (Mouse.current == null) return;
         if (!Mouse.current.leftButton.wasPressedThisFrame) return;
         if (Time.time < nextAttackTime) return;

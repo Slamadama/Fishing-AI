@@ -47,6 +47,15 @@ public class PlayerController : MonoBehaviour
 
     public bool IsSwimming { get { return isSwimming; } }
 
+    // Called by the respawn: the life that just ended must not keep a swim state or momentum.
+    public void ResetMotion()
+    {
+        isSwimming = false;
+        swimVelocity = Vector3.zero;
+        moveDirection = Vector3.zero;
+        currentMoveSpeed = WalkSpeed;
+    }
+
     private void Start()
     {
         mainCamera = GetComponentInChildren<Camera>();
@@ -65,20 +74,20 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        // While a conversation is open the keyboard drives the dialogue and the mouse drives its
-        // buttons, so steering has to stop reading both.
-        bool talking = DialogueOpen();
+        // While a conversation or the journal is open the mouse and movement keys belong to the UI.
+        bool uiOpen = UiOpen();
 
-        Vector2 moveVector = talking ? Vector2.zero : moveInput.ReadValue<Vector2>();
-        Vector2 lookVector = talking ? Vector2.zero : lookInput.ReadValue<Vector2>();
+        Vector2 moveVector = uiOpen ? Vector2.zero : moveInput.ReadValue<Vector2>();
+        Vector2 lookVector = uiOpen ? Vector2.zero : lookInput.ReadValue<Vector2>();
 
         HandleMovement(moveVector);
         HandleLook(lookVector);
     }
 
-    private static bool DialogueOpen()
+    private static bool UiOpen()
     {
-        return DialogueManager.Instance != null && DialogueManager.Instance.IsTalking;
+        bool talking = DialogueManager.Instance != null && DialogueManager.Instance.IsTalking;
+        return talking || FishJournal.IsOpen;
     }
 
     private void HandleMovement(Vector2 moveVector)
@@ -138,7 +147,7 @@ public class PlayerController : MonoBehaviour
         moveDirection = (forward * newSpeed.x) + (right * newSpeed.y);
 
         // Space is the dialogue advance key as well as Jump, so jumping has to wait for the panel to close.
-        if (!DialogueOpen() && jumpInput.WasPressedThisFrame() && characterController.isGrounded)
+        if (!UiOpen() && jumpInput.WasPressedThisFrame() && characterController.isGrounded)
         {
             moveDirection.y = JumpForce;
         }
@@ -170,7 +179,7 @@ public class PlayerController : MonoBehaviour
         float verticalInput = 0.0f;
 
         // Jump doubles as "swim up", so it is muted while the dialogue panel owns Space.
-        if (!DialogueOpen() && jumpInput.IsPressed())
+        if (!UiOpen() && jumpInput.IsPressed())
         {
             verticalInput += 1.0f;
         }
@@ -217,7 +226,7 @@ public class PlayerController : MonoBehaviour
 
     private bool DiveHeld()
     {
-        if (DialogueOpen() || Keyboard.current == null)
+        if (UiOpen() || Keyboard.current == null)
         {
             return false;
         }

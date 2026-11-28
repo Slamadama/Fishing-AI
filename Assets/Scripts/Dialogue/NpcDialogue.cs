@@ -17,7 +17,7 @@ public class NpcDialogue : MonoBehaviour
         // Without the manager there is nothing to talk to, and reading Instance would throw every frame.
         if (DialogueManager.Instance == null) return;
 
-        bool canTalk = playerNear && !DialogueManager.Instance.IsTalking;
+        bool canTalk = playerNear && !DialogueManager.Instance.IsTalking && !FishJournal.IsOpen;
         if (prompt) prompt.SetActive(canTalk);
 
         if (canTalk && dialogue != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)

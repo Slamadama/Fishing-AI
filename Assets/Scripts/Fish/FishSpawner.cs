@@ -28,6 +28,53 @@ public class FishSpawner : MonoBehaviour
     [SerializeField] private float bedClearance = 1f;
     [SerializeField] private float bedProbeHeight = 30f;
 
+    // Read-only view of the species that belong to this water, used by the journal.
+    public struct SpeciesInfo
+    {
+        public string Name;
+        public Sprite Sprite;
+        public bool Aggressive;
+
+        public SpeciesInfo(string name, Sprite sprite, bool aggressive)
+        {
+            Name = name;
+            Sprite = sprite;
+            Aggressive = aggressive;
+        }
+    }
+
+    public int SpeciesCount
+    {
+        get { return species != null ? species.Length : 0; }
+    }
+
+    public SpeciesInfo GetSpecies(int index)
+    {
+        FishSpecies entry = species[index];
+        return new SpeciesInfo(entry.speciesName, entry.sprite, entry.aggressive);
+    }
+
+    // Sprite identity is checked first so renamed clones still match; the object name is the fallback.
+    public int FindSpeciesIndex(string fishName, Sprite fishSprite)
+    {
+        if (species == null) return -1;
+
+        if (fishSprite != null)
+        {
+            for (int i = 0; i < species.Length; i++)
+            {
+                if (species[i].sprite == fishSprite) return i;
+            }
+        }
+
+        for (int i = 0; i < species.Length; i++)
+        {
+            if (species[i].speciesName == fishName) return i;
+        }
+
+        return -1;
+    }
+
     private void Start()
     {
         SpawnAll();

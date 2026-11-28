@@ -1,9 +1,13 @@
 // Holds health for anything the spear can hit, and plays a flinch on a hit or a roll-and-sink on death.
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class SpearTarget : MonoBehaviour
 {
+    // Raised once when health reaches zero; the journal listens for this to record a catch.
+    public static event Action<SpearTarget> Killed;
+
     [Header("Health")]
     [SerializeField] private int health = 2;
 
@@ -19,13 +23,16 @@ public class SpearTarget : MonoBehaviour
     private Vector3 startScale;
     private bool dead;
     private Coroutine flinchRoutine;
+    private int maxHealth;
 
     public bool IsDead { get { return dead; } }
     public int Health { get { return health; } }
+    public int MaxHealth { get { return maxHealth; } }
 
     private void Awake()
     {
         startScale = transform.localScale;
+        maxHealth = Mathf.Max(1, health);
     }
 
     public void TakeHit(int damage, Vector3 hitPoint, Vector3 direction)
@@ -76,6 +83,9 @@ public class SpearTarget : MonoBehaviour
     {
         dead = true;
         Debug.Log("[SpearTarget] " + name + " died.", this);
+
+        if (Killed != null) Killed(this);
+
         StartCoroutine(DeathRoutine());
     }
 

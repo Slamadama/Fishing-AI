@@ -41,6 +41,13 @@ public class SpearHit : MonoBehaviour
     {
         if (viewCamera == null) return;
 
+        // A journal opened mid-swing cancels the rest of that strike.
+        if (FishJournal.IsOpen)
+        {
+            swinging = false;
+            return;
+        }
+
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(animatorLayer);
 
         if (!state.IsName(attackStateName))
