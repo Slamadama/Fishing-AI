@@ -1,6 +1,5 @@
 // The lake guardian: a spiny fish that patrols the lake bed on a NavMesh and, once every species in
 // the journal has been speared, wakes up and hunts the player through a small behaviour tree.
-using System.Collections;
 using TMPro;
 using Unity.AI.Navigation;
 using UnityEngine;
@@ -8,6 +7,7 @@ using UnityEngine.AI;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(SpearTarget))]
+[DefaultExecutionOrder(-50)]
 public class LakeGuardian : MonoBehaviour
 {
     [Header("Water")]
@@ -60,14 +60,16 @@ public class LakeGuardian : MonoBehaviour
 
         // It is scenery until the collection is finished, so nothing can kill it early.
         if (m_BodyCollider != null) m_BodyCollider.enabled = false;
-        m_Target.enabled = false;
     }
 
-    private IEnumerator Start()
+    private void Start()
     {
-        // One frame lets every collider and terrain in the scene finish registering before the bake.
-        yield return null;
+        // Disabled here rather than in Awake so SpearTarget.Awake has certainly run and cached its
+        // max health before the component goes quiet.
+        m_Target.enabled = false;
 
+        // Start runs before the first render, so the bake reads as part of the load rather than a
+        // freeze a moment into play. Every collider and terrain is registered by this point.
         BakeNavMesh();
 
         if (!SnapToNavMesh())
@@ -75,7 +77,7 @@ public class LakeGuardian : MonoBehaviour
             Debug.LogWarning("[LakeGuardian] No NavMesh under " + m_Home + ". " +
                              "Bake a NavMesh Surface over the lake bed, or the guardian stays asleep.", this);
             gameObject.SetActive(false);
-            yield break;
+            return;
         }
 
         m_Agent = gameObject.AddComponent<NavMeshAgent>();
@@ -123,7 +125,14 @@ public class LakeGuardian : MonoBehaviour
         m_Tree.Tick();
 
         if (m_Woken && m_BarFill != null)
-            m_BarFill.fillAmount = Mathf.Clamp01((float)m_Target.Health / Mathf.Max(1, m_Target.MaxHealth));
+        {
+            // Resizing the anchors rather than fillAmount keeps the bar working with a plain colour
+            // quad (a Filled image with no sprite ignores fillAmount and always draws full).
+            float fraction = Mathf.Clamp01((float)m_Target.Health / Mathf.Max(1, m_Target.MaxHealth));
+            Vector2 anchorMax = m_BarFill.rectTransform.anchorMax;
+            anchorMax.x = fraction;
+            m_BarFill.rectTransform.anchorMax = anchorMax;
+        }
     }
 
     private static bool JournalComplete()
@@ -133,9 +142,11 @@ public class LakeGuardian : MonoBehaviour
 
     private void BuildTree()
     {
-        // Hunt only while awake, not paused after a death, and with a living player. Otherwise patrol.
+        // Hunt only while awake, not reading the journal, not paused after a death, and with a
+        // living player. Otherwise patrol.
         BtNode hunt = new BtSequence(
             new BtCondition(() => m_Woken),
+            new BtCondition(() => !FishJournal.IsOpen),
             new BtCondition(() => Time.time >= m_DormantUntil),
             new BtCondition(() => PlayerHealth.Instance != null && !PlayerHealth.Instance.IsDead),
             new BtSelector(
@@ -189,8 +200,14 @@ public class LakeGuardian : MonoBehaviour
             PlayerHealth player = PlayerHealth.Instance;
             if (player == null) return BtStatus.Failure;
 
-            // The player swims above the mesh, so the goal is the bed directly beneath them.
-            if (NavMesh.SamplePosition(player.transform.position, out NavMeshHit hit, 25f, NavMesh.AllAreas))
+            // The player swims above the mesh, so the goal is the bed directly beneath them. Probing
+            // from below the surface keeps a player standing on the bank from pulling the guardian
+            // up onto dry land, where its body would have nothing to swim in.
+            Vector3 seek = player.transform.position;
+            seek.y = Mathf.Min(seek.y, waterLevel - 1f);
+
+            if (NavMesh.SamplePosition(seek, out NavMeshHit hit, 25f, NavMesh.AllAreas)
+                && hit.position.y <= waterLevel + 0.5f)
                 m_Agent.SetDestination(hit.position);
         }
 
@@ -276,6 +293,10 @@ public class LakeGuardian : MonoBehaviour
 
         targetY = Mathf.Min(targetY, waterLevel - surfaceClearance);
 
+        // Never sink the body below the agent: on a shallow bed the surface clamp alone could push
+        // the sprite into the terrain, leaving an invisible collider the player cannot aim at.
+        targetY = Mathf.Max(targetY, rootY + 0.6f);
+
         Vector3 local = m_Body.transform.localPosition;
         local.y = Mathf.MoveTowards(local.y, targetY - rootY, riseSpeed * Time.deltaTime);
         m_Body.transform.localPosition = local;
@@ -289,7 +310,10 @@ public class LakeGuardian : MonoBehaviour
         // An editor bake wins; this only fills the gap while the scene ships with no baked data.
         if (surface.navMeshData != null) return;
 
-        surface.collectObjects = CollectObjects.All;
+        // Only the lake and its shore need a mesh: a volume keeps the far forest out of the bake.
+        surface.collectObjects = CollectObjects.Volume;
+        surface.center = new Vector3(m_Home.x, waterLevel - 6f, m_Home.z);
+        surface.size = new Vector3(240f, 80f, 240f);
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
         // Coarser voxels than the default: the lake is 200 m wide, and the fish only needs the floor.
@@ -348,10 +372,7 @@ public class LakeGuardian : MonoBehaviour
 
         m_BarFill = CreateImage("Fill", track.rectTransform, new Color(0.62f, 0.075f, 0.055f, 1f));
         Stretch(m_BarFill.rectTransform);
-        m_BarFill.type = Image.Type.Filled;
-        m_BarFill.fillMethod = Image.FillMethod.Horizontal;
-        m_BarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-        m_BarFill.fillAmount = 1f;
+        m_BarFill.rectTransform.anchorMax = Vector2.one;
     }
 
     private static Image CreateImage(string name, Transform parent, Color colour)

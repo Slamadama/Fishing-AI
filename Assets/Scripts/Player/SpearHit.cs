@@ -41,8 +41,8 @@ public class SpearHit : MonoBehaviour
     {
         if (viewCamera == null) return;
 
-        // A journal opened mid-swing cancels the rest of that strike.
-        if (FishJournal.IsOpen)
+        // A journal opened (or the mouse released for UI) mid-swing cancels the rest of that strike.
+        if (FishJournal.IsOpen || FishJournal.CursorFree)
         {
             swinging = false;
             return;

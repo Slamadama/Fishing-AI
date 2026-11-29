@@ -106,6 +106,9 @@ public class PlayerHealth : MonoBehaviour
         // The controller drives movement and the spear is a separate component, so both stop here.
         if (m_Player != null) m_Player.enabled = false;
 
+        // A page left open would hide the death message and leave the mouse out of the game.
+        if (FishJournal.Instance != null) FishJournal.Instance.ForceClose();
+
         if (m_DeathText != null)
         {
             m_DeathText.text = "THE LAKE TAKES YOU";

@@ -87,7 +87,7 @@ public class PlayerController : MonoBehaviour
     private static bool UiOpen()
     {
         bool talking = DialogueManager.Instance != null && DialogueManager.Instance.IsTalking;
-        return talking || FishJournal.IsOpen;
+        return talking || FishJournal.IsOpen || FishJournal.CursorFree;
     }
 
     private void HandleMovement(Vector2 moveVector)

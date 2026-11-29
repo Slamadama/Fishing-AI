@@ -12,6 +12,9 @@ public class FishJournal : MonoBehaviour
     public static FishJournal Instance { get; private set; }
     public static bool IsOpen { get; private set; }
 
+    // True while the player has released the mouse to click UI; mouselook pauses with it.
+    public static bool CursorFree { get; private set; }
+
     public bool AllCollected { get { return m_Entries.Count > 0 && m_Collected.Count >= m_Entries.Count; } }
     public int CollectedCount { get { return m_Collected.Count; } }
     public int SpeciesCount { get { return m_Entries.Count; } }
@@ -42,6 +45,7 @@ public class FishJournal : MonoBehaviour
     private RectTransform m_Book;
     private TMP_Text m_Progress;
     private TMP_Text m_Footer;
+    private bool m_CursorWasFree;
 
     // No scene edits: the UI is created after the scene loads, but only where a lake spawner exists.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -88,6 +92,7 @@ public class FishJournal : MonoBehaviour
         {
             Instance = null;
             IsOpen = false;
+            CursorFree = false;
         }
     }
 
@@ -99,12 +104,26 @@ public class FishJournal : MonoBehaviour
 
     private void Update()
     {
+        // The dialogue panel can take the mouse back on its own; keep this flag honest so mouselook
+        // is not left paused after a conversation that started while the cursor was free.
+        if (CursorFree && Cursor.lockState == CursorLockMode.Locked) CursorFree = false;
+
+        bool talking = DialogueManager.Instance != null && DialogueManager.Instance.IsTalking;
+        bool dead = PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead;
+        bool hideButton = talking || dead;
+
+        // The journal button is clickable UI, so it hides while a conversation or the death screen
+        // owns the screen.
+        if (!IsOpen && m_Button != null && m_Button.activeSelf != !hideButton)
+            m_Button.SetActive(!hideButton);
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
         if (keyboard.escapeKey.wasPressedThisFrame)
         {
-            Close();
+            if (IsOpen) Close();
+            else if (!talking && !dead) SetCursorFree(!CursorFree);
             return;
         }
 
@@ -112,6 +131,14 @@ public class FishJournal : MonoBehaviour
         {
             Toggle();
         }
+    }
+
+    // Releases the mouse so the corner button can actually be clicked; mouselook pauses with it.
+    private static void SetCursorFree(bool free)
+    {
+        CursorFree = free;
+        Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = free;
     }
 
     public void Toggle()
@@ -126,6 +153,11 @@ public class FishJournal : MonoBehaviour
 
         // A conversation already owns the cursor and the screen.
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsTalking) return;
+
+        // Reading is not a way to keep fighting: the guardian may have already won.
+        if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead) return;
+
+        m_CursorWasFree = CursorFree;
 
         IsOpen = true;
         m_Panel.SetActive(true);
@@ -147,11 +179,18 @@ public class FishJournal : MonoBehaviour
         m_Button.SetActive(true);
 
         bool talking = DialogueManager.Instance != null && DialogueManager.Instance.IsTalking;
-        if (!talking)
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-        }
+        if (!talking) SetCursorFree(m_CursorWasFree);
+    }
+
+    // Used by a death or a cutscene: close the page and hand the mouse back to the game.
+    public void ForceClose()
+    {
+        if (!IsOpen) return;
+
+        IsOpen = false;
+        m_Panel.SetActive(false);
+        m_Button.SetActive(true);
+        SetCursorFree(false);
     }
 
     private void OnFishKilled(SpearTarget target)
