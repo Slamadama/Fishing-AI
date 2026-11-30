@@ -154,7 +154,7 @@ public class FishJournal : MonoBehaviour
         // A conversation already owns the cursor and the screen.
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsTalking) return;
 
-        // Reading is not a way to keep fighting: the guardian may have already won.
+        // Reading is not a way to keep fighting: the warden may have already won.
         if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead) return;
 
         m_CursorWasFree = CursorFree;

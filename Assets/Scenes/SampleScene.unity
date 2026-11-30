@@ -6500,7 +6500,47 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3100000001
+--- !u!114 &3100000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428155996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 0
+  m_AffectedAgents: ffffffffi
+--- !u!114 &3100000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1927727912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 0
+  m_AffectedAgents: ffffffffi
+--- !u!1 &3100000100
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6508,75 +6548,100 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3100000002}
-  - component: {fileID: 3100000003}
-  - component: {fileID: 3100000004}
+  - component: {fileID: 3100000101}
+  - component: {fileID: 3100000102}
+  - component: {fileID: 3100000103}
   m_Layer: 0
-  m_Name: Lake Guardian
+  m_Name: Lake Warden
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3100000002
+--- !u!4 &3100000101
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000001}
+  m_GameObject: {fileID: 3100000100}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 543, y: 11, z: 505}
+  m_LocalPosition: {x: 455, y: 22, z: 640}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3100000006}
+  - {fileID: 3100000105}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3100000003
+--- !u!114 &3100000102
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000001}
+  m_GameObject: {fileID: 3100000100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bad5354d22ffdd94dbce045be548fffb, type: 3}
+  m_Script: {fileID: 11500000, guid: 5e1f0a2b3c4d47e8a9b0c1d2e3f40516, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpearTarget
-  health: 8
-  flinchScale: 1.25
-  flinchTime: 0.18
-  deathTime: 0.8
-  sinkDistance: 1.4
-  deactivateOnDeath: 1
---- !u!114 &3100000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 096218505b76426d8ab3695924b1f625, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LakeGuardian
-  waterLevel: 20.6
-  hoverHeight: 1.7
-  riseSpeed: 4.5
-  surfaceClearance: 0.8
-  patrolRadius: 16
-  patrolSpeed: 1.5
-  patrolRepickSeconds: 7
-  huntSpeed: 3.2
-  biteRange: 3.2
+  m_EditorClassIdentifier: Assembly-CSharp::ShoreWarden
+  patrolSpeed: 1.7
+  patrolRadius: 12
+  patrolPause: 1.4
+  huntSpeed: 3.6
+  biteRange: 2.6
   biteDamage: 18
   biteCooldown: 1.6
-  dormantAfterPlayerDeath: 12
---- !u!1 &3100000005
+  turnSpeed: 540
+  waterLevel: 20.6
+  shoreMin: {x: 400, y: 615}
+  shoreMax: {x: 520, y: 700}
+  body: {fileID: 3100000105}
+  bodyRenderer: {fileID: 3100000106}
+  bodyCollider: {fileID: 3100000107}
+  target: {fileID: 3100000108}
+  billboard: {fileID: 3100000109}
+  m_Agent: {fileID: 0}
+  m_Player: {fileID: 0}
+  m_Home: {x: 0, y: 0, z: 0}
+  m_BodyHome: {x: 0, y: 0, z: 0}
+  m_NextPatrolPick: 0
+  m_NextBite: 0
+  m_Bob: 0
+  m_HasPatrolPoint: 0
+  <IsAwake>k__BackingField: 0
+  <IsDead>k__BackingField: 0
+--- !u!114 &3100000103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphAgent
+  m_Graph: {fileID: 8490265780235231104, guid: 5c3a9e17d24b4f8a9b6c1d2e3f405162, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 7997413964064751706
+  m_OriginalGraph: {fileID: 8490265780235231104, guid: 5c3a9e17d24b4f8a9b6c1d2e3f405162, type: 2}
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 7997413964064751706
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 3100000100}
+--- !u!1 &3100000104
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6584,10 +6649,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3100000006}
-  - component: {fileID: 3100000007}
-  - component: {fileID: 3100000008}
-  - component: {fileID: 3100000009}
+  - component: {fileID: 3100000105}
+  - component: {fileID: 3100000106}
+  - component: {fileID: 3100000107}
+  - component: {fileID: 3100000108}
+  - component: {fileID: 3100000109}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -6595,29 +6661,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3100000006
+--- !u!4 &3100000105
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000005}
+  m_GameObject: {fileID: 3100000104}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.7, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000002}
+  m_Father: {fileID: 3100000101}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &3100000007
+--- !u!212 &3100000106
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000005}
+  m_GameObject: {fileID: 3100000104}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -6659,24 +6725,24 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3343453150939451748, guid: a4cfddc0440a4524a9b62a9df22447f7, type: 3}
+  m_Sprite: {fileID: 1930044533137242309, guid: 8c82959a86cf09844b265bf323325f6e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.57, y: 1.75}
+  m_Size: {x: 2.52, y: 2.41}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!65 &3100000008
+--- !u!65 &3100000107
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000005}
+  m_GameObject: {fileID: 3100000104}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -6689,60 +6755,38 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Size: {x: 2.57, y: 1.75, z: 0.8}
+  m_Size: {x: 1.4, y: 2.4, z: 1.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &3100000009
+--- !u!114 &3100000108
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000005}
+  m_GameObject: {fileID: 3100000104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad5354d22ffdd94dbce045be548fffb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpearTarget
+  health: 8
+  flinchScale: 1.15
+  flinchTime: 0.12
+  deathTime: 0.7
+  sinkDistance: 1
+  deactivateOnDeath: 1
+--- !u!114 &3100000109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000104}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eae76afbff6244cca8fcb9cb5964c1cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishSpriteBillboard
---- !u!114 &3100000010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1428155996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 0
-  m_AffectedAgents: ffffffffi
---- !u!114 &3100000011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1927727912}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 0
-  m_AffectedAgents: ffffffffi
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6764,4 +6808,4 @@ SceneRoots:
   - {fileID: 952575152}
   - {fileID: 244165638}
   - {fileID: 828775682}
-  - {fileID: 3100000002}
+  - {fileID: 3100000101}

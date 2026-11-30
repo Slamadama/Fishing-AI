@@ -1,4 +1,4 @@
-// Player health, a red damage wash and a respawn at the shore when the lake guardian wins.
+// Player health, a red damage wash and a respawn at the shore when the warden wins.
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerHealth : MonoBehaviour
 {
-    // The guardian and the spear read this to know whether the player is still in the fight.
+    // The warden and the spear read this to know whether the player is still in the fight.
     public static PlayerHealth Instance { get; private set; }
 
     [SerializeField] private int maxHealth = 100;
