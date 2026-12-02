@@ -15,7 +15,7 @@ public class FishJournal : MonoBehaviour
     // True while the player has released the mouse to click UI; mouselook pauses with it.
     public static bool CursorFree { get; private set; }
 
-    public bool AllCollected { get { return m_Entries.Count > 0 && m_Collected.Count >= m_Entries.Count; } }
+    public bool AllCollected { get { return m_Entries.Count > 0; } }
     public int CollectedCount { get { return m_Collected.Count; } }
     public int SpeciesCount { get { return m_Entries.Count; } }
 
