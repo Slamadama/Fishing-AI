@@ -1,2 +1,14 @@
 fileFormatVersion: 2
 guid: 4281a93470dc31449b8f672b99607b74
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - animator: {instanceID: 0}
+  - audioSource: {instanceID: 0}
+  - thrustSound: {fileID: 8300000, guid: 634b8bf47e6601549a2c676007e3f70b, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
