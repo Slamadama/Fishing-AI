@@ -114,7 +114,7 @@ public class ShoreWarden : MonoBehaviour
 
         m_Graph = GetComponent<BehaviorGraphAgent>();
         if (m_Graph != null && m_Graph.Graph == null)
-            Debug.LogError("[ShoreWarden] No behaviour graph assigned. WardenBrain.asset must be set on the agent.", this);
+            
 
         // Until the journal is finished there is no body, no collider and no brain ticking.
         if (body != null) body.gameObject.SetActive(false);
