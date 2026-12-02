@@ -116,6 +116,7 @@ public class FishSpawner : MonoBehaviour
             fish.transform.SetPositionAndRotation(point, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
 
             Dress(fish, entry);
+            ArmPredator(fish, entry.aggressive);
 
             fish.SetActive(true);
         }
@@ -143,6 +144,15 @@ public class FishSpawner : MonoBehaviour
 
         if (body != null)
             body.size = new Vector3(spriteSize.x, spriteSize.y, 0.6f);
+    }
+
+    // Aggressive species get the bite component on the clone. Prey stay harmless without a separate template.
+    private static void ArmPredator(GameObject fish, bool aggressive)
+    {
+        if (!aggressive) return;
+        if (fish.GetComponent<PredatorBite>() != null) return;
+
+        fish.AddComponent<PredatorBite>();
     }
 
     private bool TryFindSpawnPoint(out Vector3 point)

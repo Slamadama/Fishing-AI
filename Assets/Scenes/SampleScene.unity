@@ -3548,7 +3548,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42377c9d2a16b4f45b597b6b2b26ab7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishMotor
-  maxSpeed: 1
+  maxSpeed: 2
   acceleration: 4
   turnSpeed: 4
 --- !u!65 &1428155999
@@ -4027,7 +4027,7 @@ Transform:
   m_GameObject: {fileID: 1496919339}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.9161655, z: -0, w: -0.40080038}
-  m_LocalPosition: {x: 451.1, y: 22.5, z: 622.9}
+  m_LocalPosition: {x: 474.83, y: 22.5, z: 600.96}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7095,7 +7095,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42377c9d2a16b4f45b597b6b2b26ab7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishMotor
-  maxSpeed: 1
+  maxSpeed: 2
   acceleration: 4
   turnSpeed: 4
 --- !u!65 &1927727914
@@ -7356,6 +7356,28 @@ Transform:
   - {fileID: 857153187}
   m_Father: {fileID: 1214981168}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!195 &2076365914
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000100}
+  m_Enabled: 0
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1001 &2106098469
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7721,8 +7743,9 @@ GameObject:
   - component: {fileID: 3100000101}
   - component: {fileID: 3100000102}
   - component: {fileID: 3100000103}
+  - component: {fileID: 2076365914}
   m_Layer: 0
-  m_Name: Lake Warden
+  m_Name: Earl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7756,6 +7779,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e1f0a2b3c4d47e8a9b0c1d2e3f40516, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShoreWarden
+  patrolSpeed: 1.7
+  patrolRadius: 12
+  patrolPause: 1.4
+  huntSpeed: 3.6
+  biteRange: 2.6
+  biteDamage: 18
+  biteCooldown: 1.6
+  turnSpeed: 540
+  waterLevel: 20.6
+  shoreMin: {x: 400, y: 615}
+  shoreMax: {x: 520, y: 700}
+  body: {fileID: 3100000105}
+  bodyRenderer: {fileID: 3100000106}
+  bodyCollider: {fileID: 3100000107}
+  target: {fileID: 3100000108}
+  billboard: {fileID: 3100000109}
 --- !u!114 &3100000103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7869,7 +7908,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1930044533137242309, guid: 8c82959a86cf09844b265bf323325f6e, type: 3}
+  m_Sprite: {fileID: 6897922522247252960, guid: fa3831441261c58478b2e016f0270562, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
