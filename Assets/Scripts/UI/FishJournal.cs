@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 public class FishJournal : MonoBehaviour
 {
-    // The rest of the game (the hostile NPC in particular) reads the journal through these.
+    // The rest of the game reads the journal through these.
     public static FishJournal Instance { get; private set; }
     public static bool IsOpen { get; private set; }
 
@@ -154,7 +154,7 @@ public class FishJournal : MonoBehaviour
         // A conversation already owns the cursor and the screen.
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsTalking) return;
 
-        // Reading is not a way to keep fighting: the warden may have already won.
+        // Reading is not a way to keep fighting: the player may already be dead.
         if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead) return;
 
         m_CursorWasFree = CursorFree;

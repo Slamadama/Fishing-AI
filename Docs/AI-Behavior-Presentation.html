@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Brains, One Pattern — Fishing AI</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#121c2e;
+    --ink:#e8eefc;
+    --muted:#9fb0cc;
+    --accent:#4fd1c5;
+    --accent2:#f6ad55;
+    --line:#24334d;
+    --code:#0a0f19;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  #deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:5.5vh 7vw 7vh;gap:2.2vh;
+  }
+  .slide.active{display:flex}
+  .kicker{
+    color:var(--accent);font-size:clamp(11px,1.15vw,15px);
+    letter-spacing:.16em;text-transform:uppercase;font-weight:700
+  }
+  h1{font-size:clamp(30px,4.6vw,64px);line-height:1.05;margin:0}
+  h2{font-size:clamp(24px,3.2vw,44px);line-height:1.1;margin:0}
+  p,li{font-size:clamp(15px,1.55vw,22px);line-height:1.45;color:var(--ink)}
+  .lead{font-size:clamp(18px,2.1vw,30px);color:var(--muted);max-width:60ch}
+  ul{margin:.2em 0 0;padding-left:1.2em}
+  li{margin:.35em 0}
+  strong{color:#fff}
+  em{color:var(--accent2);font-style:normal}
+  .muted{color:var(--muted)}
+  .accent{color:var(--accent)}
+  .accent2{color:var(--accent2)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.4vw;align-items:start}
+  .cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.15em 1.25em}
+  .card h3{margin:0 0 .35em;font-size:clamp(15px,1.5vw,21px);color:var(--accent)}
+  .card p,.card li{font-size:clamp(13px,1.25vw,18px)}
+  pre{
+    margin:0;background:var(--code);border:1px solid var(--line);border-radius:14px;
+    padding:1.05em 1.2em;overflow:auto;
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:clamp(12px,1.22vw,18px);line-height:1.42;color:#d7e2f7
+  }
+  pre.tree{font-size:clamp(13px,1.5vw,23px);line-height:1.5}
+  code{font-family:Consolas,"Cascadia Mono",monospace;color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:clamp(12px,1.2vw,17px)}
+  th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+  th{color:var(--accent);font-weight:700;font-size:clamp(11px,1.1vw,15px);
+    text-transform:uppercase;letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;
+    padding:.18em .6em;color:var(--muted);font-size:clamp(10px,1vw,14px);margin-right:.35em}
+  .big{font-size:clamp(22px,2.6vw,38px);line-height:1.3}
+  .quote{border-left:4px solid var(--accent);padding-left:1em;color:var(--muted);
+    font-size:clamp(18px,2.2vw,32px);line-height:1.35}
+  .center{justify-content:center}
+  .spread{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+  .hud{position:fixed;right:18px;bottom:14px;color:var(--muted);font-size:13px;
+    font-family:Consolas,monospace;user-select:none}
+  .bar{position:fixed;left:0;top:0;height:3px;background:var(--accent);
+    width:0;transition:width .18s ease}
+  .hint{position:fixed;left:18px;bottom:14px;color:#5f7192;font-size:12px;user-select:none}
+  @media (max-width:900px){
+    .cols,.cols-3{grid-template-columns:1fr}
+    .slide{padding:5vh 6vw 8vh}
+  }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div id="deck">
+
+  <!-- 1 -->
+  <section class="slide center">
+    <div class="spread">
+      <div class="kicker">Fishing AI · Unity 6 · URP</div>
+      <h1>Two Brains,<br>One Pattern</h1>
+      <p class="lead">How Unity Behavior graphs drive the fish and the Shore Warden — and where the C# code plugs in.</p>
+      <p class="muted">A walkthrough built from the actual graph assets and leaf nodes in this project.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">The 30-second version</div>
+    <h2>Four sentences</h2>
+    <div class="cols">
+      <div class="card"><h3>The graph owns the decision</h3><p>What to do next, in what order, and when to interrupt.</p></div>
+      <div class="card"><h3>C# owns the body</h3><p>Senses (<code>Condition.IsTrue</code>) and verbs (<code>Action.OnUpdate</code>) that touch the world.</p></div>
+      <div class="card"><h3>The blackboard owns the memory</h3><p><code>Threat</code>, <code>ChaseDistance</code>, <code>IsPredator</code> — shared values that bind graph fields to runtime data.</p></div>
+      <div class="card"><h3>One contract connects them</h3><p>The graph ticks a node; the node returns <code>Running</code>, <code>Success</code>, or <code>Failure</code>.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">Architecture</div>
+    <h2>From asset to running brain</h2>
+    <div class="cols">
+      <pre class="tree">FishBrain.asset / WardenBrain.asset
+        │  import + compile
+        ▼
+BehaviorGraph (runtime sub-asset)
+        │  assigned to
+        ▼
+BehaviorGraphAgent on the GameObject
+        │  ticks every frame
+        ▼
+Condition.IsTrue()  ──►  true / false
+Action.OnUpdate()   ──►  Running / Success / Failure</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>Data, not code</h3><p>The <code>.asset</code> stores nodes, ports, guards, and blackboard bindings.</p></div>
+        <div class="card"><h3>Code, not policy</h3><p>The C# classes never decide branch order. They only sense and act.</p></div>
+        <div class="card"><h3>One file, two graphs</h3><p>The editor graph and the runtime graph live in the same asset, which is why the scene can reference one fileID.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">Fish · the simple example</div>
+    <h2>The fish tree</h2>
+    <div class="cols">
+      <pre class="tree">Start
+└─ Selector  ("Try In Order")
+   ├─ Guard: Threat within FleeDistance
+   │  └─ Flee From Threat
+   ├─ Guard: Threat within ChaseDistance
+   │        AND IsPredator == true
+   │  └─ Charge At Threat
+   └─ Swim Around</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>1 · Too close?</h3><p>Flee first. Survival outranks hunting.</p></div>
+        <div class="card"><h3>2 · Predator in range?</h3><p>Charge. The flag makes the species switch explicit.</p></div>
+        <div class="card"><h3>3 · Otherwise</h3><p>Wander around home.</p></div>
+      </div>
+    </div>
+    <p class="muted">First matching branch wins. Guards observe lower-priority siblings, so a threat can interrupt the roam mid-swim.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">Fish · shared memory</div>
+    <h2>The blackboard is the species</h2>
+    <table>
+      <tr><th>Variable</th><th>Type</th><th>Default</th><th>Set by</th><th>Read by</th></tr>
+      <tr><td><code>Self</code></td><td>GameObject</td><td>the agent</td><td>BehaviorGraphAgent</td><td>every node</td></tr>
+      <tr><td><code>Threat</code></td><td>GameObject</td><td>—</td><td>template override (player)</td><td>guards, Flee, Charge</td></tr>
+      <tr><td><code>ChaseDistance</code></td><td>float</td><td>20</td><td>predator 18 / prey 0.1</td><td>chase guard</td></tr>
+      <tr><td><code>FleeDistance</code></td><td>float</td><td>3</td><td>prey 18 / predator 0.1</td><td>flee guard</td></tr>
+      <tr><td><code>IsPredator</code></td><td>bool</td><td>false</td><td>predator override true</td><td>chase guard</td></tr>
+    </table>
+    <p class="big" style="margin-top:1vh">Same graph. Same scripts. Different numbers → different animal.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">Fish · the leaves</div>
+    <h2>Graph node → C# class</h2>
+    <table>
+      <tr><th>Graph node</th><th>C# class</th><th>Kind</th><th>Does</th></tr>
+      <tr><td>Threat Within Distance</td><td><code>ThreatWithinDistanceCondition</code></td><td>Condition</td><td>3D distance; missing threat = false</td></tr>
+      <tr><td>Swim Around</td><td><code>FishRoamAction</code></td><td>Action</td><td>random point in home bubble, swim, pause, hand back every 2 s</td></tr>
+      <tr><td>Flee From Threat</td><td><code>FishFleeAction</code></td><td>Action</td><td>timed burst directly away, clamped to the bubble</td></tr>
+      <tr><td>Charge At Threat</td><td><code>FishChargeAction</code></td><td>Action</td><td>timed burst toward the threat, stops 1.2 m short</td></tr>
+    </table>
+    <p class="muted">Shared helper: <code>FishSwimArea.Clamp</code> / <code>RandomPoint</code> keeps every destination inside the home bubble.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="kicker">The binding</div>
+    <h2>What the graph actually links to</h2>
+    <div class="cols">
+      <pre>[Serializable, GeneratePropertyBag]
+[NodeDescription(
+    name: "Swim Around",
+    story: "Swim around near [RoamRadius] m",
+    category: "Fish",
+    id: "3c9a1e7b5d2f4a8c9b0e6d1f3a7c5b28")]
+public partial class FishRoamAction
+    : Unity.Behavior.Action
+{
+    [SerializeReference]
+    public BlackboardVariable&lt;float&gt; RoamRadius
+        = new BlackboardVariable&lt;float&gt;(5f);
+
+    protected override void OnSetup()
+        => m_Motor = GameObject
+             .GetComponent&lt;FishMotor&gt;();
+
+    protected override Status OnUpdate()
+    {
+        /* move, pause, or finish a leg */
+    }
+}</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3><code>id</code> = type identity</h3><p>Hashed into the graph's <code>NodeTypeID</code>. Rename or move the class without breaking the asset.</p></div>
+        <div class="card"><h3><code>BlackboardVariable&lt;T&gt;</code> = port</h3><p>Each field is a slot the editor can bind to a blackboard variable.</p></div>
+        <div class="card"><h3><code>OnSetup</code> vs <code>OnStart</code></h3><p>Setup runs once per graph instance; Start runs every time the node is entered.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="kicker">Fish · walkthrough</div>
+    <h2>A prey fish sees the player</h2>
+    <pre class="tree">Player 25 m away
+  flee guard? 25 &gt; 18  → no
+  chase guard? IsPredator = false → no
+  → Swim Around                         (roam)
+
+Player 15 m away
+  flee guard? 15 ≤ 18 → YES
+  → Flee From Threat                    (1.5 s burst)
+
+Player still 14 m away after the burst
+  flee guard? still true → flee again
+
+Player 20 m away
+  flee guard? false
+  chase guard? IsPredator = false → no
+  → Swim Around                         (back to roam)</pre>
+    <p class="muted">The flee action is a fixed burst, not "run until safe" — one flee distance in the graph, no disagreement with the guard.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="kicker">Fish · walkthrough</div>
+    <h2>A predator fish sees the player</h2>
+    <div class="cols">
+      <pre class="tree">Player 25 m away
+  → Swim Around
+
+Player 17 m away
+  chase guard: 17 ≤ 18 AND IsPredator
+  → Charge At Threat
+
+Charge ends (5 s, or 1.2 m from player)
+  → Selector re-checks
+  → still in range? → charge again
+  → player leaves 18 m → Swim Around</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>Flee is muted</h3><p><code>FleeDistance = 0.1</code> makes the first guard effectively never true.</p></div>
+        <div class="card"><h3>The bubble still wins</h3><p><code>LeashRadius = 6</code>, <code>VerticalRange = 2.5</code> keep the charge in home water.</p></div>
+        <div class="card"><h3>Stop short</h3><p><code>StopDistance = 1.2</code> ends the charge before the fish vibrates inside the player.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="kicker">Data, not branches</div>
+    <h2>Personality is a blackboard override</h2>
+    <div class="cols">
+      <table>
+        <tr><th>Override</th><th>Prey</th><th>Predator</th></tr>
+        <tr><td><code>Threat</code></td><td>Player</td><td>Player</td></tr>
+        <tr><td><code>ChaseDistance</code></td><td>0.1</td><td>18</td></tr>
+        <tr><td><code>FleeDistance</code></td><td>18</td><td>0.1</td></tr>
+        <tr><td><code>IsPredator</code></td><td>false (default)</td><td>true</td></tr>
+      </table>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3><code>FishSpawner</code> only dresses</h3><p>It picks the template, sprite, size and count. It never writes AI logic.</p></div>
+        <div class="card"><h3>New personality = new template</h3><p>No <code>if (species == ...)</code> anywhere in the brain.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="kicker">The warden · the boss example</div>
+    <h2>Two nested decisions</h2>
+    <div class="cols">
+      <pre class="tree">Start
+└─ Selector
+   ├─ Guard: Warden Enraged
+   │  └─ Selector
+   │     ├─ Guard: Warden Bite Range
+   │     │  └─ Warden Bite
+   │     └─ Warden Chase
+   └─ Warden Patrol</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>Outer guard</h3><p>"Am I allowed to hunt at all?" If not → patrol forever.</p></div>
+        <div class="card"><h3>Inner guard</h3><p>"Am I close enough to bite?" Yes → bite; no → chase.</p></div>
+        <div class="card"><h3>Observer: LowerPriority</h3><p>Both guards are re-checked while the lower branch runs and can interrupt it immediately.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="kicker">The warden · the leaves</div>
+    <h2>Thin adapters into <code>ShoreWarden</code></h2>
+    <div class="cols">
+      <table>
+        <tr><th>Graph node</th><th>C# class</th><th>Calls</th></tr>
+        <tr><td>Warden Enraged</td><td><code>WardenEnragedCondition</code></td><td><code>CanHunt</code></td></tr>
+        <tr><td>Warden Bite Range</td><td><code>WardenBiteRangeCondition</code></td><td><code>InBiteRange</code></td></tr>
+        <tr><td>Warden Patrol</td><td><code>WardenPatrolAction</code></td><td><code>BtPatrol()</code></td></tr>
+        <tr><td>Warden Chase</td><td><code>WardenChaseAction</code></td><td><code>BtChase()</code></td></tr>
+        <tr><td>Warden Bite</td><td><code>WardenBiteAction</code></td><td><code>BtBite()</code></td></tr>
+      </table>
+      <pre>[Condition(
+    name: "Warden Enraged",
+    category: "Warden",
+    id: "8f3c2a71d54b4e6790a1c2d3e4f50617")]
+public partial class
+    WardenEnragedCondition : Condition
+{
+    public override bool IsTrue()
+    {
+        ShoreWarden w = ShoreWarden
+            .FindOn(GameObject);
+        return w != null &amp;&amp; w.CanHunt;
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide">
+    <div class="kicker">The warden · the gate</div>
+    <h2>One property starts the fight</h2>
+    <div class="cols">
+      <pre>public bool CanHunt
+{
+    get
+    {
+        if (IsDead || m_Agent == null
+            || !m_Agent.isOnNavMesh) return false;
+        if (FishJournal.Instance == null
+            || !FishJournal.Instance.AllCollected)
+            return false;
+        if (FishJournal.IsOpen) return false;
+        if (DialogueManager.Instance != null
+            &amp;&amp; DialogueManager.Instance.IsTalking)
+            return false;
+        if (PlayerHealth.Instance == null
+            || PlayerHealth.Instance.IsDead)
+            return false;
+        return m_Player != null;
+    }
+}</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>9/9 fish</h3><p><code>AllCollected</code> = every distinct journal entry caught. Once the journal is closed, the graph re-checks it and the warden turns hostile on the next tick.</p></div>
+        <div class="card"><h3>No UI, no fight</h3><p>Journal open or dialogue running cancels the hunt, so the player is never bitten while reading.</p></div>
+        <div class="card"><h3>One source of truth</h3><p>Every "can he attack?" rule lives here, not scattered across nodes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide">
+    <div class="kicker">The warden · walkthrough</div>
+    <h2>From calm patrol to bite</h2>
+    <div class="cols">
+      <pre class="tree">1. Journal incomplete
+   CanHunt = false → Warden Patrol
+   (collider + SpearTarget disabled)
+
+2. 9/9 caught, journal closed
+   observer aborts Patrol
+   → Wake(): enable, tint red, banner
+
+3. Player far
+   Bite Range = false → Warden Chase
+   goal clamped to shore box
+
+4. Player within 2.6 m
+   Bite Range = true → Warden Bite
+   18 damage every 1.6 s
+
+5. Player backs off
+   → back to Chase
+
+6. 8 spear hits (8 hp)
+   → dead, agent and collider off</pre>
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card"><h3>He cannot swim</h3><p><code>BtChase</code> clamps the goal to the shore box and samples dry NavMesh. Any drift warps him home.</p></div>
+        <div class="card"><h3>Invulnerable while calm</h3><p>The body collider and <code>SpearTarget</code> stay disabled until <code>Wake()</code>.</p></div>
+        <div class="card"><h3>Bite timing lives in code</h3><p>The graph decides <em>whether</em> to bite; the cooldown is a physical detail in <code>BtBite</code>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide">
+    <div class="kicker">The contract</div>
+    <h2>Five mechanisms that make it work</h2>
+    <div class="cols-3">
+      <div class="card"><h3>Type identity</h3><p><code>[NodeDescription(id)]</code> → hashed into <code>NodeTypeID</code>. Renames survive.</p></div>
+      <div class="card"><h3>Field binding</h3><p><code>BlackboardVariable&lt;T&gt;</code> ↔ <code>m_FieldValues</code> / <code>LinkedVariable</code>.</p></div>
+      <div class="card"><h3>Tick contract</h3><p><code>Running</code> keeps the node; <code>Success</code>/<code>Failure</code> hands control back.</p></div>
+      <div class="card"><h3>Priority</h3><p>Selector children are tried left to right; the first true branch wins.</p></div>
+      <div class="card"><h3>Interruption</h3><p><code>ObserverType: LowerPriority</code> lets a guard abort a running sibling.</p></div>
+      <div class="card"><h3>Lifecycle</h3><p><code>OnSetup</code> caches; <code>OnStart</code> re-picks a target on every entry.</p></div>
+    </div>
+    <pre style="margin-top:.4vh">"8f3c2a71d54b4e6790a1c2d3e4f50617"  →  ConditionTypeID
+                                        m_Value0: 7443970614188719247
+                                        m_Value1: 1659283875886702992</pre>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide">
+    <div class="kicker">Design rules</div>
+    <h2>Safety rails written into the leaves</h2>
+    <table>
+      <tr><th>System</th><th>Rail</th><th>Where</th></tr>
+      <tr><td>Fish</td><td>Every destination clamped to the home bubble</td><td><code>FishSwimArea.Clamp</code></td></tr>
+      <tr><td>Fish</td><td>Roam hands control back every 2 s so threats are noticed</td><td><code>FishRoamAction.MaxLegSeconds</code></td></tr>
+      <tr><td>Fish</td><td>Charge stops 1.2 m short of the player</td><td><code>FishChargeAction.StopDistance</code></td></tr>
+      <tr><td>Fish</td><td>Missing threat never counts as "close"</td><td><code>ThreatWithinDistanceCondition</code></td></tr>
+      <tr><td>Warden</td><td>Chase goal clamped to the shore box</td><td><code>ShoreWarden.ClampToShore</code></td></tr>
+      <tr><td>Warden</td><td>Drift below water / outside box warps him home</td><td><code>ShoreWarden.ReturnToShore</code></td></tr>
+      <tr><td>Warden</td><td>Bite uses flat distance, not eye height</td><td><code>ShoreWarden.InBiteRange</code></td></tr>
+      <tr><td>Warden</td><td>No hunting while journal / dialogue / death owns the screen</td><td><code>ShoreWarden.CanHunt</code></td></tr>
+    </table>
+    <p class="big" style="margin-top:.6vh">The graph decides <em>what</em>. The leaf code enforces <em>where</em> and <em>how much</em>.</p>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide center">
+    <div class="spread">
+      <div class="kicker">Closing</div>
+      <p class="quote">The tree is the policy.<br>The C# leaves are the body.<br>The blackboard is the memory.</p>
+      <p class="lead">Add behaviour by adding a node and a small class. Change personality by changing blackboard data. Keep physical limits in the leaf code.</p>
+      <p class="muted">Questions?</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="hint">← / → · Space · Home / End</div>
+<div class="hud" id="hud">1 / 17</div>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const bar = document.getElementById('bar');
+  const hud = document.getElementById('hud');
+  let i = 0;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    hud.textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+
+  addEventListener('click', (e) => {
+    if (e.clientX > innerWidth * 0.6) show(i + 1);
+    else if (e.clientX < innerWidth * 0.4) show(i - 1);
+  });
+
+  const start = parseInt(location.hash.replace('#',''), 10);
+  show(Number.isFinite(start) && start > 0 ? start - 1 : 0);
+</script>
+</body>
+</html>
