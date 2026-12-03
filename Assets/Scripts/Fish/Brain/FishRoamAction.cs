@@ -7,12 +7,7 @@ using UnityEngine;
 namespace FishAI
 {
     [Serializable]
-    [NodeDescription(
-        name: "Swim Around",
-        description: "Swims to random points near where the fish started, pausing briefly at each one.",
-        story: "Swim around near [RoamRadius] m of home",
-        category: "Fish",
-        id: "3c9a1e7b5d2f4a8c9b0e6d1f3a7c5b28")]
+    [NodeDescription(name: "Swim Around", id: "3c9a1e7b5d2f4a8c9b0e6d1f3a7c5b28")]
     public partial class FishRoamAction : Unity.Behavior.Action
     {
         [SerializeReference] public BlackboardVariable<float> RoamRadius = new BlackboardVariable<float>(5f);

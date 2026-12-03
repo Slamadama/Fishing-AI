@@ -7,12 +7,7 @@ using UnityEngine;
 namespace FishAI
 {
     [Serializable]
-    [NodeDescription(
-        name: "Charge At Threat",
-        description: "Swims straight at the Threat for a burst, then re-checks the graph.",
-        story: "Charge at [Threat] for [Duration] s",
-        category: "Fish",
-        id: "9e5c3b1a8d7f2e4c6a0b3d5f7e9c1b48")]
+    [NodeDescription(name: "Charge At Threat", id: "9e5c3b1a8d7f2e4c6a0b3d5f7e9c1b48")]
     public partial class FishChargeAction : Unity.Behavior.Action
     {
         [SerializeReference] public BlackboardVariable<GameObject> Threat;

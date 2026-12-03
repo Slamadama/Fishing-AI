@@ -11,7 +11,6 @@ using UnityEngine.SceneManagement;
 internal static class WardenSceneSetup
 {
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string WardenName = "Lake Warden";
 
     [MenuItem("Tools/Fishing AI/Set Up Warden In Scene")]
     private static void RunFromMenu()
@@ -41,9 +40,10 @@ internal static class WardenSceneSetup
         Scene scene = SceneManager.GetActiveScene();
         if (scene.path != ScenePath) return;
 
-        GameObject warden = GameObject.Find(WardenName);
-        if (warden == null) return;
+        ShoreWarden wardenComponent = Object.FindAnyObjectByType<ShoreWarden>();
+        if (wardenComponent == null) return;
 
+        GameObject warden = wardenComponent.gameObject;
         bool changed = false;
 
         // Play mode deactivates the Body before the journal is complete. With Reload Scene turned
@@ -114,10 +114,19 @@ internal static class WardenSceneSetup
             changed = true;
         }
 
+        // The authored position can sit above the shore. Drop it onto the baked NavMesh so the
+        // warden does not float in the Scene view; the runtime does the same before enabling.
+        if (NavMesh.SamplePosition(warden.transform.position, out NavMeshHit hit, 20f, NavMesh.AllAreas) &&
+            Vector3.Distance(warden.transform.position, hit.position) > 0.1f)
+        {
+            warden.transform.position = hit.position;
+            changed = true;
+        }
+
         if (!changed) return;
 
         EditorSceneManager.MarkSceneDirty(scene);
-        Debug.Log("[Warden] Scene updated: Body visible and a disabled NavMeshAgent added. " +
-                  "Save the scene (Ctrl+S) to keep it.", warden);
+        Debug.Log("[Warden] Scene updated: Body visible, agent disabled and warden placed on the " +
+                  "shore. Save the scene (Ctrl+S) to keep it.", warden);
     }
 }

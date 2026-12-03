@@ -113,12 +113,13 @@ public class ShoreWarden : MonoBehaviour
         }
 
         m_Graph = GetComponent<BehaviorGraphAgent>();
-        if (m_Graph != null && m_Graph.Graph == null)
-            
 
         // Until the journal is finished there is no body, no collider and no brain ticking.
         if (body != null) body.gameObject.SetActive(false);
         if (m_Graph != null) m_Graph.enabled = false;
+
+        m_Agent = GetComponent<NavMeshAgent>();
+        if (m_Agent != null) m_Agent.enabled = false;
     }
 
     private void Start()
@@ -155,8 +156,10 @@ public class ShoreWarden : MonoBehaviour
             return;
         }
 
-        // A human cannot swim: any drift off the bank or below the surface snaps him home.
-        if (transform.position.y < waterLevel + 0.25f || OutsideShore(transform.position, 4f))
+        // Standing at the waterline is fine; only step in when he is genuinely in the lake or
+        // well outside the shore box. The old tight check fired at the water's edge and warped
+        // him home, which looked like teleporting every time he reached the player.
+        if (transform.position.y < waterLevel - 0.35f || OutsideShore(transform.position, 8f))
             ReturnToShore();
 
         Vector3 velocity = m_Agent.velocity;
@@ -189,10 +192,11 @@ public class ShoreWarden : MonoBehaviour
 
         m_Agent = GetComponent<NavMeshAgent>();
         if (m_Agent == null)
-        {
-            transform.position = hit.position + Vector3.up * 0.05f;
             m_Agent = gameObject.AddComponent<NavMeshAgent>();
-        }
+
+        // Move onto the mesh before enabling. An authored warden can sit above the shore, and
+        // Unity refuses to place an agent that starts far from the NavMesh.
+        transform.position = hit.position + Vector3.up * 0.05f;
 
         m_Agent.enabled = true;
         m_Agent.radius = 0.45f;
@@ -232,14 +236,28 @@ public class ShoreWarden : MonoBehaviour
     {
         if (m_Agent == null) return;
 
+        // Step back to the nearest dry shore point, not all the way home, so a small boundary
+        // overshoot does not fling him across the map.
+        Vector3 target = ClampToShore(transform.position);
         Vector3 home = ClampToShore(m_Home);
 
-        if (NavMesh.SamplePosition(home, out NavMeshHit hit, 6f, NavMesh.AllAreas))
-            m_Agent.Warp(hit.position);
-        else
-            m_Agent.Warp(m_Home);
+        for (float t = 0f; t <= 1f; t += 0.25f)
+        {
+            Vector3 candidate = Vector3.Lerp(target, home, t);
 
+            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 5f, NavMesh.AllAreas) &&
+                hit.position.y >= waterLevel + 0.2f)
+            {
+                m_Agent.Warp(hit.position);
+                m_Agent.ResetPath();
+                m_HasPatrolPoint = false;
+                return;
+            }
+        }
+
+        m_Agent.Warp(home);
         m_Agent.ResetPath();
+        m_HasPatrolPoint = false;
     }
 
     // The warden is absent until the journal is complete: no sprite, collider or graph. This is the

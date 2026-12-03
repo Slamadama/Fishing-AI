@@ -7,12 +7,7 @@ using UnityEngine;
 namespace FishAI
 {
     [Serializable]
-    [NodeDescription(
-        name: "Flee From Threat",
-        description: "Swims away from the Threat for a short burst, staying inside its swimming area.",
-        story: "Flee from [Threat] for [Duration] s",
-        category: "Fish",
-        id: "7d4b2a9c6e1f3b5d8a0c2e4f6b9d1a37")]
+    [NodeDescription(name: "Flee From Threat", id: "7d4b2a9c6e1f3b5d8a0c2e4f6b9d1a37")]
     public partial class FishFleeAction : Unity.Behavior.Action
     {
         [SerializeReference] public BlackboardVariable<GameObject> Threat;

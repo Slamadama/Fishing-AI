@@ -8,12 +8,7 @@ namespace FishAI
 {
     [Serializable]
     [GeneratePropertyBag]
-    [Condition(
-        name: "Threat Within Distance",
-        description: "True while the Threat object is closer than Distance metres to this agent.",
-        story: "[Threat] is within [Distance] m",
-        category: "Fish",
-        id: "b1f7c2d4a9e64f0d8c3b5a7e1d2f6c90")]
+    [Condition(name: "Threat Within Distance", id: "b1f7c2d4a9e64f0d8c3b5a7e1d2f6c90")]
     public partial class ThreatWithinDistanceCondition : Condition
     {
         [SerializeReference] public BlackboardVariable<GameObject> Threat;

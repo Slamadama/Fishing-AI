@@ -88,7 +88,7 @@ MonoBehaviour:
   - rid: 17
   - rid: 20
   - rid: 23
-  m_VersionTimestamp: 639318419374740204
+  m_VersionTimestamp: 639318475587856399
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 8536909631996234518}
   m_RuntimeGraph: {fileID: 8490265780235231104}
@@ -238,7 +238,7 @@ MonoBehaviour:
     - rid: 6
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -260, y: 220}
+        Position: {x: -261.03513, y: 221.03514}
         ID:
           m_Value0: 3000000000000000001
           m_Value1: 3000000000000000002
@@ -652,7 +652,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 617091063015276629
-        m_VersionTimestamp: 639318419374740204
+        m_VersionTimestamp: 639318475587856399
     - rid: 7997413964064751693
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
