@@ -2,6 +2,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(CharacterController))]
@@ -32,8 +33,21 @@ public class PlayerHealth : MonoBehaviour
     private float m_HitFlash;
 
     // Self-installing so the scene needs no extra component; only runs when a tagged Player exists.
+    // AfterSceneLoad only fires for the first scene, so later scene loads are handled by the event.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
+    {
+        TryInstall();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        TryInstall();
+    }
+
+    private static void TryInstall()
     {
         if (Instance != null) return;
 

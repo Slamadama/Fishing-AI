@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class FishJournal : MonoBehaviour
@@ -48,8 +49,21 @@ public class FishJournal : MonoBehaviour
     private bool m_CursorWasFree;
 
     // No scene edits: the UI is created after the scene loads, but only where a lake spawner exists.
+    // AfterSceneLoad only fires for the first scene, so later scene loads are handled by the event.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
+    {
+        TryCreate();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        TryCreate();
+    }
+
+    private static void TryCreate()
     {
         if (Instance != null) return;
         if (FindAnyObjectByType<FishSpawner>() == null) return;
